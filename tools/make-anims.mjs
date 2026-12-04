@@ -36,9 +36,9 @@ const ENTRY = 2 * FPS;
 const TAIL = 3 * FPS;
 /** Pieces per scene at each size. */
 const SIZES = {
-  lite: { hearth: 5, aurora: 5, lava: 5, sakura: 5, pool: 5, undertow: 5, storm: 5, fireflies: 5, murmuration: 5, slime: 5, coral: 5, spirals: 5, rain: 5, galaxy: 5, blackhole: 5, plasma: 5 },
-  standard: { hearth: 8, aurora: 7, lava: 7, sakura: 7, pool: 6, undertow: 6, storm: 7, fireflies: 6, murmuration: 6, slime: 6, coral: 6, spirals: 6, rain: 6, galaxy: 6, blackhole: 7, plasma: 7 },
-  full: { hearth: 12, aurora: 10, lava: 10, sakura: 10, pool: 9, undertow: 8, storm: 10, fireflies: 9, murmuration: 9, slime: 9, coral: 9, spirals: 9, rain: 9, galaxy: 9, blackhole: 10, plasma: 10 },
+  lite: { hearth: 5, aurora: 5, lava: 5, sakura: 5, pool: 5, undertow: 5, murmuration: 5, blackhole: 5, plasma: 5 },
+  standard: { hearth: 8, aurora: 7, lava: 7, sakura: 7, pool: 6, undertow: 6, murmuration: 6, blackhole: 7, plasma: 7 },
+  full: { hearth: 12, aurora: 10, lava: 10, sakura: 10, pool: 9, undertow: 8, murmuration: 9, blackhole: 10, plasma: 10 },
 };
 /**
  * The fewest pieces a scene may have: the app never plays a piece again within three of itself (src/main.ts), and

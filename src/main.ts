@@ -38,14 +38,7 @@ const ALL: { id: string; name: string; physics: string[] }[] = [
   { id: "plasma", name: "PLASMA", physics: ["Streamers in neon gas,", "Coulomb-repelled, rising", "hot; a finger draws them."] },
   { id: "blackhole", name: "BLACK HOLE", physics: ["Rays traced through", "Schwarzschild spacetime;", "Kepler shears the disc."] },
   { id: "pool", name: "POOL", physics: ["Ripples bend sunlight", "by Snell's law into", "caustics on the floor."] },
-  { id: "storm", name: "STORM", physics: ["Dielectric breakdown:", "bolts fork as Laplace's", "field draws them down."] },
-  { id: "fireflies", name: "FIREFLIES", physics: ["Pulse-coupled oscillators", "(Mirollo-Strogatz) fall", "into step in waves."] },
   { id: "murmuration", name: "MURMURATION", physics: ["3D starlings heed their", "seven nearest, bank to", "turn; a falcon's waves."] },
-  { id: "slime", name: "SLIME MOULD", physics: ["Physarum agents sense", "and lay trail (Jones);", "veins reroute to food."] },
-  { id: "coral", name: "CORAL", physics: ["Gray-Scott reaction-", "diffusion; Lorenz walks", "it through its regimes."] },
-  { id: "spirals", name: "SPIRALS", physics: ["Belousov-Zhabotinsky", "waves (Barkley's model)", "curl into spirals."] },
-  { id: "rain", name: "RAIN", physics: ["Surface tension rounds", "the drops; heavy ones", "run. Each is a lens."] },
-  { id: "galaxy", name: "GALAXY", physics: ["Stars and gas orbit a", "rotating bar; arms form", "at its resonances."] },
 ];
 /** The scenes in this build (tools/make-anims.mjs can build any of them), in the order above. */
 const GRAPH = graph as unknown as Record<string, SceneGraph>;

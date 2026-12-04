@@ -17,14 +17,7 @@ import { Body, Box, EMBER, Fluid, H, TAU, W, heatAlpha, heatColor, lorenzBuoyanc
 
 export { FPS, SEED } from "./common.mjs";
 import { FPS, blank, ramp, smooth, stream, towardsAngles } from "./common.mjs";
-import { Storm } from "./scenes/storm.mjs";
-import { Fireflies } from "./scenes/fireflies.mjs";
 import { Murmuration } from "./scenes/murmuration.mjs";
-import { Slime } from "./scenes/slime.mjs";
-import { Coral } from "./scenes/coral.mjs";
-import { Spirals } from "./scenes/spirals.mjs";
-import { Rain } from "./scenes/rain.mjs";
-import { Galaxy } from "./scenes/galaxy.mjs";
 import { BlackHole } from "./scenes/blackhole.mjs";
 import { Plasma } from "./scenes/plasma.mjs";
 
@@ -2040,14 +2033,7 @@ export const SCENES = {
   sakura: { ...GRAPH, Scene: Sakura, join: 120, min: 10 * FPS, max: 16 * FPS, variants: 7, warmup: 30 * FPS },
   plasma: { ...GRAPH, Scene: Plasma, join: 100, min: 10 * FPS, max: 16 * FPS, variants: 7, warmup: 10 * FPS },
   blackhole: { ...GRAPH, Scene: BlackHole, join: 100, min: 12 * FPS, max: 18 * FPS, variants: 7, warmup: 40 * FPS },
-  galaxy: { ...GRAPH, Scene: Galaxy, join: 375, min: 22 * FPS, max: 28 * FPS, variants: 7, warmup: 60 * FPS },
-  rain: { ...GRAPH, Scene: Rain, join: 100, min: 10 * FPS, max: 16 * FPS, variants: 7, warmup: 60 * FPS },
-  spirals: { ...GRAPH, Scene: Spirals, join: 100, min: 10 * FPS, max: 16 * FPS, variants: 7, warmup: 40 * FPS },
-  coral: { ...GRAPH, Scene: Coral, join: 100, min: 10 * FPS, max: 16 * FPS, variants: 7, warmup: 60 * FPS },
-  slime: { ...GRAPH, Scene: Slime, join: 100, min: 10 * FPS, max: 16 * FPS, variants: 7, warmup: 40 * FPS },
   murmuration: { ...GRAPH, Scene: Murmuration, join: 300, min: 22 * FPS, max: 30 * FPS, variants: 7, warmup: 45 * FPS },
-  fireflies: { ...GRAPH, Scene: Fireflies, join: 75, min: 10 * FPS, max: 16 * FPS, variants: 7, warmup: 20 * FPS },
-  storm: { ...GRAPH, Scene: Storm, join: 60, min: 10 * FPS, max: 16 * FPS, variants: 7, window: 60 * FPS, warmup: 10 * FPS },
   pool: { ...GRAPH, Scene: Pool, join: 100, min: 10 * FPS, max: 16 * FPS, variants: 7, warmup: 10 * FPS },
   undertow: { ...GRAPH, Scene: Undertow, join: 200, min: 20 * FPS, max: 30 * FPS, variants: 6, window: 60 * FPS, warmup: 15 * FPS },
 };

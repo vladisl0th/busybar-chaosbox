@@ -191,17 +191,6 @@ To rebuild the published scenery exactly:
 CHAOSBOX_SEED=700776454 npm run anims
 ```
 
-`tools/scenes/` holds seven more scenes that aren't in this build:
-- a lightning storm (dielectric breakdown);
-- fireflies (Mirollo–Strogatz synchrony);
-- a slime mould (Jones's Physarum);
-- coral (Gray–Scott reaction–diffusion);
-- Belousov–Zhabotinsky spirals;
-- rain on a window;
-- a barred spiral galaxy.
-
-Build them with `npm run anims -- --scenes storm,fireflies`.
-
 The engine in `tools/engine.mjs` (Lorenz, stable fluids and Euler–Lagrange bodies) grew out of the effects of
 [Memento Mori](https://github.com/vladisl0th/busybar-memento-mori).
 

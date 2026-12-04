@@ -1,88 +1,209 @@
 # Chaosbox
 
-Chaos in a box: nine physics simulations for the BUSY Bar, each driven by Lorenz's equations.
+**Chaos in a box: nine living physics simulations for the BUSY Bar. Procedurally generated, every pixel of them.**
 
-![Chaosbox's nine scenes, three seconds each, as the bar plays them](docs/scenes.png)
+<p align="center">
+  <img src="docs/blackhole.gif" width="720" alt="A black hole: its accretion disc lensed over and under the shadow, one side beamed bright">
+</p>
 
-Chaosbox fills the BUSY Bar's 72×16 screen with nine living scenes:
-- a fire on a bed of coals;
-- aurora over a ridge of pines;
-- surf at sunset;
-- a lava lamp;
-- a cherry bough in a gusty wind;
-- a plasma globe;
-- a black hole;
-- sunlight on the floor of a pool;
-- a starling murmuration.
+Nobody drew a single frame of Chaosbox. Every scene is **procedurally generated**: grown by code from a random seed,
+then brought to life by the equations of physics (fluids, waves, light, flight), with Lorenz's chaos keeping each one
+changing. The scenery itself comes from the seed: build it again and you get a new bough, a new ridge of pines, new
+stars, a new sandbar.
 
-None of it is drawn by hand or faked with noise. Each scene is a physical simulation, run offline and stored as exact frames. In every one, the thing that keeps it changing is Lorenz's convection (1963), the three equations that started chaos theory: they set the winds, the swell, the heat and the gusts.
+- **Procedural, top to bottom.** Scenery, weather and motion all follow from one seed. Nothing is hand-drawn, filmed
+  or faked with noise.
+- **Real physics.** Navier–Stokes fluids, shallow-water surf, beam mechanics, Coulomb's law, light traced through
+  curved spacetime, a 3D starling flock.
+- **Driven by chaos.** In every scene, Lorenz's convection (1963), the three equations that started chaos theory, sets
+  the winds, the swell, the heat and the gusts.
+- **It never loops.** Each scene is cut into many pieces that can follow one another in any order, and the bar plays
+  them as an ever-changing path. Come back tomorrow and it is somewhere new.
 
-## The scenes
+## The nine scenes
 
-| Scene | What moves it |
-|---|---|
-| **Hearth**<br><img src="docs/hearth.png" width="216" alt="Hearth"> | **Fuel and air.** Fuel burns in log-sized patches that flare and die down. The heat rises by buoyancy through incompressible Navier–Stokes (Stam's stable fluids). Lorenz's convection rolls the room's air, so the flames lean, gutter and surge, and embers ride the flow as they cool. |
-| **Aurora**<br><img src="docs/aurora.png" width="216" alt="Aurora"> | **Shearing winds.** Curtains of light hang in upper air sheared by Lorenz-driven winds. The shear rolls up into Kelvin–Helmholtz waves that fold the curtains, which flare where the flow squeezes them. Each piece has its own mood: a quiet arc, a substorm, high red oxygen glow, pulsating patches or a storm of rays. |
-| **Undertow**<br><img src="docs/undertow.png" width="216" alt="Undertow"> | **Swell over a sandbar.** Surf is the shallow-water (Saint-Venant) equations on a 128 m × 60 m beach: finite volumes, MUSCL and Heun, Rusanov fluxes with hydrostatic reconstruction, so water runs up the sand and drains back. The swell arrives in sets that Lorenz sizes and swings. Waves break over a sandbar with rip channels, and their foam is dragged back by the undertow. Each pixel is a ray from the eye, and the water mirrors the sky by Fresnel's law. |
-| **Lava lamp**<br><img src="docs/lava.png" width="216" alt="Lava lamp"> | **Warmth from below.** Wax parcels, drawn as metaballs, warm over the heater, rise, cool and sink. The oil is Navier–Stokes, thick, and dragged by the wax. Lorenz moves and stirs the heater's warmth. |
-| **Sakura**<br><img src="docs/sakura.png" width="216" alt="Sakura"> | **Gusts.** A cherry bough is grown by a stochastic L-system, tapering by Leonardo's rule. Its mechanics are XPBD, with every bend as stiff as a beam's, by the fourth power of its radius: boughs barely give and twigs whip. The wind is a Navier–Stokes wind tunnel gusting with Lorenz. Shed petals tumble away as bodies with lift. |
-| **Plasma**<br><img src="docs/plasma.png" width="216" alt="Plasma"> | **Charge.** Filaments of ionised neon and argon are pulled straight by their current and pushed apart by Coulomb's law. They bow upwards as their hot gas rises. When Lorenz's convection flips, a fingertip touches the glass and the filaments bend to it and merge. |
-| **Black hole**<br><img src="docs/blackhole.png" width="216" alt="Black hole"> | **Gravity.** Every pixel's rays are traced back through Schwarzschild spacetime as null geodesics, giving the lensed far side of the disc, the photon ring, the shadow and lensed stars. The disc glows as a Novikov–Thorne thin disc, Doppler-beamed and gravitationally redshifted. Its gas shears into spirals by Kepler's law, and flares go up when Lorenz flips. |
-| **Pool**<br><img src="docs/pool.png" width="216" alt="Pool"> | **Wind on water.** The surface is travelling waves with deep water's dispersion (ω² = gk), as in Tessendorf's ocean rendering, raised by Lorenz's wind. Sunlight is refracted through the surface by Snell's law (n = 1.33) and photon-mapped onto the floor, which draws the moving net of caustics. |
-| **Murmuration**<br><img src="docs/murmuration.png" width="216" alt="Murmuration"> | **A falcon.** A three-dimensional flock follows the StarDisplay model (Hemelrijk and Hildenbrandt). Each starling heeds its seven nearest neighbours (Ballerini et al., 2008) and turns by banking. When Lorenz flips, a peregrine attacks, and a dark agitation wave of banking birds runs through the flock, as filmed over Rome. |
+### Hearth
+A fire on a bed of coals. Fuel flares and dies down in log-sized patches, flames lean and roll along the ceiling with
+the room's air, and embers ride the flow as they cool.
 
-The pictures are the bar's own frames, read back from the app's animation files (`npm run docs`). The back screen names the scene and the physics behind it.
+<img src="docs/hearth.gif" width="720" alt="Hearth: flames over glowing coals">
 
-## How it runs on a small bar
+### Aurora
+Curtains of light over a ridge of pines. Winds in the upper air shear against each other, folding the curtains into
+waves that flare where they are squeezed. Each night has its own mood, from a quiet arc to a storm of rays.
 
-The bar can't run a fluid solver at 25 frames a second, so the physics runs ahead of time, in `tools/`, and the bar plays the results. To stop the result from looping like a GIF, it is played as a graph:
-- **The hub.** Each scene has a *hub*: one moment of its simulation.
-- **Pieces.** Each piece (6–27 seconds) starts at the hub and lives freely, with its own Lorenz weather. Then it is *steered* back to the hub through the physics itself, never by fading between images: fluid fields are pulled, birds paired with their nearest partners, wave phases turned the short way round. So any piece can follow any other, and every join is physics.
-- **The order.** On the bar, each scene leads a life of its own. It picks piece after piece at random, never one of the last few, and keeps time by the clock even while it's off screen. Turn back to a scene and it is where it has got to, part-way through a piece, not back at the start.
-- **The player.** The firmware's player switches pieces on the frame (`await_previous_end`).
+<img src="docs/aurora.gif" width="720" alt="Aurora: green curtains over pines">
 
-Frames are stored exactly, without lossy compression: on LEDs in a dark room, even a one-level error shows as tearing.
+### Undertow
+Surf at sunset, seen from the beach. Sets of swell break over a sandbar, run up the sand and drain back, and the foam
+is dragged out by the undertow. The water mirrors the sky.
+
+<img src="docs/undertow.gif" width="720" alt="Undertow: waves breaking under a sunset sky">
+
+### Lava lamp
+Wax warms over the heater, rises, cools and sinks through thick oil, its blobs stretching, pinching apart and
+running together.
+
+<img src="docs/lava.gif" width="720" alt="Lava lamp: orange wax in purple oil">
+
+### Sakura
+A cherry bough in a gusty spring wind. Boughs barely give, branches sway and twigs whip, and every gust sheds petals
+that tumble away.
+
+<img src="docs/sakura.gif" width="720" alt="Sakura: blossoming branches against a blue sky">
+
+### Plasma
+A plasma globe. Violet filaments of charged gas push each other apart and bow upwards, and now and then a fingertip
+touches the glass and draws them together.
+
+<img src="docs/plasma.gif" width="720" alt="Plasma: violet filaments in a globe">
+
+### Black hole
+Light from the accretion disc, bent through curved spacetime: the far side of the disc lensed over the top, the
+photon ring, the shadow. The side coming towards you blazes brighter, and flares go up near the innermost orbit.
+
+<img src="docs/blackhole.gif" width="720" alt="Black hole with a lensed accretion disc">
+
+### Pool
+Sunlight on the floor of a swimming pool. The wind ripples the surface, and the surface bends the light into a moving
+net of caustics.
+
+<img src="docs/pool.gif" width="720" alt="Pool: caustics on a tiled floor">
+
+### Murmuration
+1,500 starlings over a reed bed at dusk. When a falcon strikes, a dark wave of banking birds runs through the
+flock.
+
+<img src="docs/murmuration.gif" width="720" alt="Murmuration: a dark flock against the dusk sky">
+
+The back screen names the scene and the physics behind it.
+
+## How it's generated
+
+1. **A seed.** Each build draws a random 31-bit seed, and every random choice follows from it: the shape of the
+   bough (a stochastic L-system), the ridge and the stars, the sandbar, the weather. The published build is seed
+   `700776454`.
+2. **The simulations.** On a computer, `tools/` runs each scene's physics from that seed at 25 frames a second.
+3. **The pieces.** Each scene has a *hub*, one moment of its simulation. Every piece (6 to 27 seconds) starts at the
+   hub, lives freely with its own weather, then is *steered* back to the hub through the physics itself, never by
+   fading between pictures: fluids are pulled, birds paired with their nearest partners, wave phases turned the short
+   way round. So any piece can follow any other, and every join is physics.
+4. **The bar.** It picks piece after piece at random (never one of the last few) and switches on the exact frame.
+   Each scene keeps time even while it's off screen, so it has moved on when you come back.
+
+Frames are stored exactly, with no lossy compression: on LEDs in a dark room, even a one-level error shows as tearing.
+
+## The mathematics
+
+Every scene's motion comes from **Lorenz's convection**, integrated with fourth-order Runge–Kutta, 0.03 time units a
+frame:
+
+```math
+\dot x = \sigma (y - x), \qquad \dot y = x(\rho - z) - y, \qquad \dot z = xy - \beta z, \qquad \sigma = 10,\ \rho = 28,\ \beta = \tfrac{8}{3}
+```
+
+**Hearth, Lava lamp, Sakura's wind: incompressible Navier–Stokes**, solved by Stam's stable fluids (semi-Lagrangian
+advection, viscous diffusion, then a pressure projection). The force **f** is the heat's buoyancy plus Lorenz's
+rolls, whose temperature field pushes the air up and down:
+
+```math
+\frac{\partial \mathbf u}{\partial t} + (\mathbf u \cdot \nabla)\mathbf u = -\nabla p + \nu \nabla^2 \mathbf u + \mathbf f, \qquad \nabla \cdot \mathbf u = 0
+```
+
+**Undertow: the shallow-water (Saint-Venant) equations** for depth h, velocity **u** and seabed b, on a 128 m × 60 m
+beach. It uses finite volumes, MUSCL with Heun steps and Rusanov fluxes, and hydrostatic reconstruction, so the water
+runs up dry sand:
+
+```math
+\frac{\partial h}{\partial t} + \nabla \cdot (h\mathbf u) = 0, \qquad \frac{\partial (h\mathbf u)}{\partial t} + \nabla \cdot \left(h\,\mathbf u \otimes \mathbf u + \tfrac12 g h^2 \mathbf I\right) = -g h \nabla b
+```
+
+**Lava lamp: metaballs.** The wax is wherever the parcels' fields add up to one:
+
+```math
+\varphi(\mathbf x) = \sum_i \frac{r_i^2}{\lvert \mathbf x - \mathbf x_i \rvert^2 + 0.6} \ \ge\ 1
+```
+
+**Sakura: a beam-stiff tree.**
+- The bough tapers by Leonardo's rule: a branch's cross-section is its children's, r² = Σ rᵢ².
+- It moves by XPBD, and each joint's bending stiffness grows as the fourth power of its radius, k ∝ E·I ∝ r⁴, so
+  twigs whip while the boughs barely give.
+- Air drag goes with the square of the speed through the air.
+
+**Plasma: Coulomb's law.** The filaments carry like charge and push each other apart, F = k q₁q₂ / r², while their
+current pulls them straight and their hot gas bows them upwards.
+
+**Black hole: Schwarzschild null geodesics.** Every pixel's ray is traced backwards through curved spacetime with
+r_s = 1 (h is the ray's angular momentum):
+
+```math
+\ddot{\mathbf x} = -\frac{3}{2}\, h^2\, \frac{\mathbf x}{\lvert \mathbf x \rvert^5}, \qquad \mathbf h = \mathbf x \times \dot{\mathbf x}
+```
+
+The disc glows as Novikov–Thorne's thin disc, brightest just outside the innermost stable orbit (r = 3 r_s). Each
+ray's light is scaled by g⁴, Doppler beaming with gravitational redshift. The gas turns at Kepler's Ω = √(GM / r³),
+so clumps wind into spirals:
+
+```math
+F(r) \propto r^{-3}\left(1 - \sqrt{r_{\text{in}} / r}\right), \qquad I_{\text{seen}} = g^4\, I_{\text{emitted}}
+```
+
+**Pool: deep-water waves and refraction.** The surface is travelling waves with deep water's dispersion, as in
+Tessendorf's ocean rendering, and sunlight is bent at the surface by Snell's law (n = 1.33). It is then photon-mapped
+onto the floor:
+
+```math
+\omega^2 = g k, \qquad n_1 \sin\theta_1 = n_2 \sin\theta_2
+```
+
+**Murmuration: the StarDisplay model** (Hemelrijk and Hildenbrandt).
+- Each starling heeds its seven nearest neighbours, however far away they are (Ballerini et al., 2008): it keeps
+  clear of them, flies as they fly and closes on them.
+- It turns by banking, its lift tipped into the turn.
+- When Lorenz's roll flips, a peregrine attacks, and the escape manoeuvre spreads from bird to bird as a wave.
 
 ## Using it
 
-| Control | |
+| Control | Action |
 |---|---|
-| Wheel | The next or previous scene |
-| Back | Leave |
+| **Wheel** | Next or previous scene |
+| **Back** | Exit |
 
-**Settings:**
-- **Opens on:** the last scene you watched, a random one, or a scene of your choice.
-- **Next scene:** only when you turn the wheel, or as a slideshow every 1, 5, 15 or 60 minutes.
-- **Back screen:** the scene and its physics, its name only, or dark.
-- **Scenes:** switch any of them off.
+| Setting | Choices |
+|---|---|
+| **Opens on** | The last scene you watched, a random one, or a scene of your choice |
+| **Next scene** | Only when you turn the wheel, or a slideshow every 1, 5, 15 or 60 minutes |
+| **Back screen** | The scene and its physics, its name only, or dark |
+| **Scenes** | Switch any of them off |
 
 ## Building
 
 ```sh
 npm install
-npm run anims    # simulate every scene into src/animations/ and src/graph.json (several minutes, all cores)
+npm run anims    # simulate every scene into src/animations/ (several minutes, all cores): a new seed each time
 npm run build    # dist/app.vladisl0th.chaosbox.tgz
 npm run app:install
 ```
 
-Every `npm run anims` draws a new random seed, and the seed shapes the scenery: the bough, the ridge, the stars, the sandbar. The published build is seed `700776454`:
+To rebuild the published scenery exactly:
 
 ```sh
 CHAOSBOX_SEED=700776454 npm run anims
 ```
 
-`tools/scenes/` also holds seven more scenes that aren't in this build:
+`tools/scenes/` holds seven more scenes that aren't in this build:
 - a lightning storm (dielectric breakdown);
-- fireflies (Mirollo–Strogatz);
+- fireflies (Mirollo–Strogatz synchrony);
 - a slime mould (Jones's Physarum);
-- coral (Gray–Scott);
+- coral (Gray–Scott reaction–diffusion);
 - Belousov–Zhabotinsky spirals;
 - rain on a window;
 - a barred spiral galaxy.
 
 Build them with `npm run anims -- --scenes storm,fireflies`.
 
-The shared engine in `tools/engine.mjs`, which covers Lorenz, stable fluids and Euler–Lagrange bodies, is the same as in [Memento Mori](https://github.com/vladisl0th/busybar-memento-mori).
+The engine in `tools/engine.mjs` (Lorenz, stable fluids and Euler–Lagrange bodies) grew out of the effects of
+[Memento Mori](https://github.com/vladisl0th/busybar-memento-mori).
 
 ## License
 

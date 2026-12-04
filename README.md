@@ -77,7 +77,7 @@ flock.
 
 <img src="docs/murmuration.gif" width="720" alt="Murmuration: a dark flock against the dusk sky">
 
-The back screen names the scene and the physics behind it.
+The back screen names the scene and the mathematics behind it.
 
 ## How it's generated
 

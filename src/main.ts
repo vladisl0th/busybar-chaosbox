@@ -30,15 +30,15 @@ interface Piece {
  * app queues each next piece of that life with `await_previous_end`, and the firmware switches on the frame.
  */
 const ALL: { id: string; name: string; physics: string[] }[] = [
-  { id: "hearth", name: "HEARTH", physics: ["Fire on a bed of coals.", "Navier-Stokes buoyancy,", "Lorenz convection."] },
-  { id: "aurora", name: "AURORA", physics: ["Curtains in sheared air.", "Kelvin-Helmholtz folds,", "Lorenz-driven winds."] },
-  { id: "undertow", name: "UNDERTOW", physics: ["Saint-Venant shallow water,", "Lorenz sets the swell,", "Fresnel mirrors the sky."] },
-  { id: "lava", name: "LAVA LAMP", physics: ["Metaball wax parcels,", "Navier-Stokes oil,", "Lorenz heater and stir."] },
-  { id: "sakura", name: "SAKURA", physics: ["L-system boughs, XPBD wood,", "stiff as radius to the 4th;", "gusts scatter petals."] },
-  { id: "plasma", name: "PLASMA", physics: ["Streamers fork in Laplace's", "field, repel by Coulomb,", "rise hot; a finger draws."] },
-  { id: "blackhole", name: "BLACK HOLE", physics: ["Rays traced through", "Schwarzschild spacetime;", "Kepler shears the disc."] },
-  { id: "pool", name: "POOL", physics: ["Ripples bend sunlight", "by Snell's law into", "caustics on the floor."] },
-  { id: "murmuration", name: "MURMURATION", physics: ["3D starlings heed their", "seven nearest, bank to", "turn; a falcon's waves."] },
+  { id: "hearth", name: "HEARTH", physics: ["Lorenz system", "Navier-Stokes equations", "Stable fluids (Stam)"] },
+  { id: "aurora", name: "AURORA", physics: ["Lorenz system", "Navier-Stokes equations", "Kelvin-Helmholtz instability"] },
+  { id: "undertow", name: "UNDERTOW", physics: ["Lorenz system", "Shallow-water equations", "MUSCL scheme", "Fresnel equations"] },
+  { id: "lava", name: "LAVA LAMP", physics: ["Lorenz system", "Navier-Stokes equations", "Metaballs"] },
+  { id: "sakura", name: "SAKURA", physics: ["L-system, Leonardo's rule", "XPBD", "Navier-Stokes equations", "Euler-Lagrange equations"] },
+  { id: "plasma", name: "PLASMA", physics: ["Coulomb's law", "Laplace's equation", "Dielectric breakdown model", "Lorenz system"] },
+  { id: "blackhole", name: "BLACK HOLE", physics: ["Schwarzschild geodesics", "Novikov-Thorne disc", "Relativistic beaming", "Kepler's laws"] },
+  { id: "pool", name: "POOL", physics: ["Dispersion of water waves", "Snell's law", "Caustics", "Lorenz system"] },
+  { id: "murmuration", name: "MURMURATION", physics: ["StarDisplay model", "Flocking (boids)", "Banked turns", "Lorenz system"] },
 ];
 /** The scenes in this build (tools/make-anims.mjs can build any of them), in the order above. */
 const GRAPH = graph as unknown as Record<string, SceneGraph>;
@@ -73,6 +73,8 @@ function readSettings(values: SettingsValues | null): Settings {
 }
 
 const BACK_WIDTH = 146;
+/** The back's lines naming the mathematics of the scene, at most. */
+const PHYSICS_LINES = 4;
 const WHITE = "#FFFFFFFF";
 const GREY = "#9A9A9AFF";
 /** How often, in pieces, the next piece is asked for: a little more often than pieces end (see `schedule`). */
@@ -192,7 +194,8 @@ function run(settings: Settings): void {
       { type: "text", id: "b_name", text: s.name, font: "large", color: WHITE, x: 4, y: 14, ...back },
     ];
     if (settings.backScreen === "physics") {
-      s.physics.forEach((line, i) => out.push({ type: "text", id: `b_line${i}`, text: line, font: "small", color: GREY, x: 4, y: 36 + i * 11, ...back }));
+      // Always every line, a blank one where a scene has fewer, so no line of the scene before stays behind.
+      for (let i = 0; i < PHYSICS_LINES; i++) out.push({ type: "text", id: `b_line${i}`, text: s.physics[i] ?? " ", font: "small", color: GREY, x: 4, y: 36 + i * 11, ...back });
     }
     return out;
   }

@@ -1,0 +1,32 @@
+{
+  "name": "chaosbox",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Chaos in a box: endless physics scenes for the BUSY Bar",
+  "author": "vladisl0th",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "build": "busy-cli build",
+    "app:install": "busy-cli app install",
+    "app:uninstall": "busy-cli app uninstall",
+    "app:run": "busy-cli app run",
+    "app:stop": "busy-cli app stop",
+    "anims": "node tools/make-anims.mjs",
+    "anims:lite": "node tools/make-anims.mjs --size lite",
+    "anims:full": "node tools/make-anims.mjs --size full",
+    "icons": "node tools/make-icons.mjs",
+    "docs": "node tools/make-docs.mjs"
+  },
+  "engines": {
+    "node": ">=24 <26"
+  },
+  "devDependencies": {
+    "@busy-app/cli": "^0.6.0",
+    "typescript": "~6.0.3",
+    "vite": "8.1.4"
+  },
+  "dependencies": {
+    "@busy-app/busy-lib": "^0.21.1"
+  }
+}

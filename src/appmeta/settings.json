@@ -1,0 +1,157 @@
+{
+  "format_version": 1,
+  "version": 1,
+  "fields": {
+    "opens_on": {
+      "type": "enum",
+      "label": "Opens on",
+      "description": "The scene Chaosbox shows when it starts.",
+      "default": "last",
+      "options": [
+        {
+          "value": "last",
+          "label": "The last scene you watched"
+        },
+        {
+          "value": "random",
+          "label": "A random scene"
+        },
+        {
+          "value": "hearth",
+          "label": "Hearth"
+        },
+        {
+          "value": "aurora",
+          "label": "Aurora"
+        },
+        {
+          "value": "undertow",
+          "label": "Undertow"
+        },
+        {
+          "value": "lava",
+          "label": "Lava lamp"
+        },
+        {
+          "value": "sakura",
+          "label": "Sakura"
+        },
+        {
+          "value": "plasma",
+          "label": "Plasma"
+        },
+        {
+          "value": "blackhole",
+          "label": "Black hole"
+        },
+        {
+          "value": "pool",
+          "label": "Pool"
+        },
+        {
+          "value": "murmuration",
+          "label": "Murmuration"
+        }
+      ]
+    },
+    "next_scene": {
+      "type": "enum",
+      "label": "Next scene",
+      "description": "Turn to the next scene on its own, as a slideshow, or only when you turn the wheel.",
+      "default": "off",
+      "options": [
+        {
+          "value": "off",
+          "label": "When I turn the wheel"
+        },
+        {
+          "value": "1",
+          "label": "Every minute"
+        },
+        {
+          "value": "5",
+          "label": "Every 5 minutes"
+        },
+        {
+          "value": "15",
+          "label": "Every 15 minutes"
+        },
+        {
+          "value": "60",
+          "label": "Every hour"
+        }
+      ]
+    },
+    "back_screen": {
+      "type": "enum",
+      "label": "Back screen",
+      "default": "physics",
+      "options": [
+        {
+          "value": "physics",
+          "label": "The scene and its physics"
+        },
+        {
+          "value": "name",
+          "label": "The scene's name"
+        },
+        {
+          "value": "dark",
+          "label": "Dark"
+        }
+      ]
+    },
+    "scenes": {
+      "type": "group",
+      "label": "Scenes",
+      "description": "The scenes the wheel turns through. With none on, it shows them all.",
+      "fields": {
+        "hearth": {
+          "type": "boolean",
+          "label": "Hearth",
+          "default": true
+        },
+        "aurora": {
+          "type": "boolean",
+          "label": "Aurora",
+          "default": true
+        },
+        "undertow": {
+          "type": "boolean",
+          "label": "Undertow",
+          "default": true
+        },
+        "lava": {
+          "type": "boolean",
+          "label": "Lava lamp",
+          "default": true
+        },
+        "sakura": {
+          "type": "boolean",
+          "label": "Sakura",
+          "default": true
+        },
+        "plasma": {
+          "type": "boolean",
+          "label": "Plasma",
+          "default": true
+        },
+        "blackhole": {
+          "type": "boolean",
+          "label": "Black hole",
+          "default": true
+        },
+        "pool": {
+          "type": "boolean",
+          "label": "Pool",
+          "default": true
+        },
+        "murmuration": {
+          "type": "boolean",
+          "label": "Murmuration",
+          "default": true
+        }
+      }
+    }
+  }
+}

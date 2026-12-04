@@ -1,0 +1,10 @@
+{
+  "format_version": 1,
+  "id": "app.vladisl0th.chaosbox",
+  "name": "Chaosbox",
+  "version": "1.0.0",
+  "api_version": "27.12.0",
+  "description": "Chaos in a box: fire, aurora, surf, a lava lamp, sakura, a plasma globe, a black hole, sunlit water and a starling murmuration, each a real physics simulation driven by Lorenz's equations, its pieces joined through the physics in an ever-changing order. Wheel: scene. Back: exit.",
+  "author": "vladisl0th",
+  "heap_size_kib": 128
+}

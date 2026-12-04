@@ -6,13 +6,20 @@
 // it). The channels carry charge of one sign, so they push each other apart (Coulomb's law), and they spread over the
 // glass. And the channel is hot, so its gas rises (buoyancy) and bows it upwards, while the gas's turbulence makes it
 // wander. Where it meets the glass it spreads into a brush over the surface, charging it. The gas is neon and argon:
-// the channels violet, pink at their cores and their tips. When Lorenz's convection flips its roll a fingertip touches
+// the channels glow argon's violet near the electrode, and towards the glass, magenta and then neon's orange-pink. When Lorenz's convection flips its roll a fingertip touches
 // the glass: the skin, grounded, draws the current, and the filaments near it bend to it and merge into one.
+//
+// Each filament forks as it goes, as real ones do, into fine branches reaching for the glass: grown, as a spark is, by
+// the dielectric breakdown model (Niemeyer, Pietronero and Wiesmann, 1984). The potential in the globe solves
+// Laplace's equation, the electrode and the filaments, which carry its charge, at one potential and the glass at the
+// other; branches grow from the filaments a step at a time, each to a neighbouring point chosen with probability as
+// the field there to a power, so they fork and reach outwards where the field is strongest. They are grown afresh
+// every other frame, and flicker as a globe's do.
 //
 // Each filament is its nodes' directions from the centre, at radii fixed from the electrode out to the glass. Steered
 // back to the hub, the filaments are paired with the hub's (closest pairs first) and their directions pulled.
 
-import { blank, smooth, stream, towardsAngles } from "../common.mjs";
+import { blank, ramp, smooth, stream, towardsAngles } from "../common.mjs";
 import { Box, H, TAU, W } from "../engine.mjs";
 
 /** The globe (px): its radius, the electrode's, its centre on the screen. */
@@ -30,13 +37,145 @@ const REPULSION = 0.0016;
 const BUOYANCY = 0.0015;
 const WANDER = 0.022;
 /** The light, in linearRgb: the channel's violet halo, its pink core, the brush at the glass, the electrode. */
-const HALO = [0.3, 0.1, 1];
-const CORE_LIGHT = [1, 0.5, 0.85];
-const BRUSH = [1, 0.3, 0.62];
-const ELECTRODE = [1, 0.5, 0.9];
-/** The electrode's glass ball, deep in colour where its plasma is thin, seen face on. */
-const ELECTRODE_DEEP = [0.22, 0.04, 0.4];
-const GAS = [0.05, 0.015, 0.11];
+/**
+ * The light, in linearRgb, along a channel from the electrode (0) out to the glass (1): its core and its halo; the
+ * branches' by how far out they are; the brush at the glass, the electrode, its glass ball, and the gas.
+ */
+const PALETTE = { core: [[0, [0.85, 0.75, 1]], [0.4, [0.9, 0.35, 1]], [0.75, [1, 0.3, 0.55]], [1, [1, 0.5, 0.25]]], halo: [[0, [0.3, 0.12, 1]], [0.6, [0.6, 0.05, 0.8]], [1, [0.9, 0.12, 0.25]]], branch: [[0, [0.8, 0.4, 1]], [0.6, [1, 0.3, 0.6]], [1, [1, 0.55, 0.25]]], brush: [1, 0.45, 0.2], electrode: [1, 0.7, 1], deep: [0.2, 0.03, 0.35], gas: [0.02, 0.004, 0.03], rim: [0.35, 0.12, 0.3] };
+const coreLight = (t) => ramp(PALETTE.core, t);
+const haloLight = (t) => ramp(PALETTE.halo, t);
+const branchLight = (t) => ramp(PALETTE.branch, t);
+
+/** The branches grow on a grid three times as fine as the screen; how many steps they grow; η, how they fork. */
+const FINE = 3;
+const GW = W * FINE;
+const GH = H * FINE;
+const BRANCH_STEPS = 260;
+const BRANCH_ETA = 1;
+/** The node of a filament from which on it forks. */
+const OUTER = 5;
+/** How often the branches are grown afresh (frames). */
+const REGROW = 2;
+
+/** The potential a point of the screen would have between the electrode (0) and the glass (1) were there no filaments. */
+const radial = (x, y) => Math.min(1, Math.max(0, Math.log(Math.max(CORE, Math.hypot(x - CX, y - CY)) / CORE) / Math.log(GLOBE / CORE)));
+
+/**
+ * The branches: grown by the dielectric breakdown model from `channels` (polylines on the screen, at the electrode's
+ * potential) with random numbers `rand`, out from each one's outer part (nodes from `OUTER` on), as real ones fork
+ * towards the glass. The electrode is at 0, the glass at 1; the screen's top and bottom look on into the globe, and
+ * the field runs on past them. Returns the segments,
+ * [x0, y0, x1, y1, weight] in screen px, the weight each one's share of the current (0–1).
+ */
+function growBranches(channels, rand) {
+  const N = GW * GH;
+  const phi = new Float32Array(N);
+  const fixed = new Uint8Array(N);
+  for (let gy = 0; gy < GH; gy++) {
+    for (let gx = 0; gx < GW; gx++) {
+      const x = (gx + 0.5) / FINE;
+      const y = (gy + 0.5) / FINE;
+      const i = gy * GW + gx;
+      const r = Math.hypot(x - CX, y - CY);
+      phi[i] = radial(x, y);
+      if (r <= CORE || r >= GLOBE) fixed[i] = 1;
+    }
+  }
+  // The filaments: conductors at the electrode's potential. Each one's outer part is where its branches start.
+  const fronts = channels.map(() => []);
+  for (const [f, line] of channels.entries()) {
+    for (let k = 0; k < line.length - 1; k++) {
+      const [x0, y0] = line[k];
+      const [x1, y1] = line[k + 1];
+      const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * FINE * 1.5));
+      for (let s = 0; s <= n; s++) {
+        const gx = Math.floor((x0 + ((x1 - x0) * s) / n) * FINE);
+        const gy = Math.floor((y0 + ((y1 - y0) * s) / n) * FINE);
+        if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue;
+        const i = gy * GW + gx;
+        if (phi[i] === 0 && fixed[i]) continue;
+        phi[i] = 0;
+        fixed[i] = 1;
+        if (k >= OUTER) fronts[f].push(i);
+      }
+    }
+  }
+  const relax = (sweeps) => {
+    for (let s = 0; s < sweeps; s++) {
+      for (let gy = 0; gy < GH; gy++) {
+        for (let gx = 0; gx < GW; gx++) {
+          const i = gy * GW + gx;
+          if (fixed[i]) continue;
+          // The screen's top and bottom look on into the globe: the field runs on past them unchanged.
+          const l = gx > 0 ? phi[i - 1] : phi[i];
+          const r = gx < GW - 1 ? phi[i + 1] : phi[i];
+          const u = gy > 0 ? phi[i - GW] : phi[i];
+          const d = gy < GH - 1 ? phi[i + GW] : phi[i];
+          phi[i] += 1.85 * ((l + r + u + d) / 4 - phi[i]);
+        }
+      }
+    }
+  };
+  relax(40);
+  // Each filament in view grows its share of branches, in turn, so every one forks, not only the one nearest the glass.
+  const segments = [];
+  const live = fronts.map((front, f) => ({ f, front, beyond: new Map(), order: [] })).filter((c) => c.front.length);
+  const budget = Math.floor(BRANCH_STEPS / Math.max(1, live.length));
+  for (let step = 0; step < budget; step++) {
+    for (const c of live) {
+      const cands = [];
+      let total = 0;
+      for (const t of c.front) {
+        const tx = t % GW;
+        const ty = (t / GW) | 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const x = tx + dx;
+            const y = ty + dy;
+            if (x < 0 || y < 0 || x >= GW || y >= GH) continue;
+            const i = y * GW + x;
+            if (fixed[i]) continue;
+            const w = phi[i] ** BRANCH_ETA;
+            cands.push(i, t, w);
+            total += w;
+          }
+        }
+      }
+      if (total <= 0) continue;
+      let pick = rand() * total;
+      let k = cands.length - 3;
+      for (let j = 0; j < cands.length; j += 3) {
+        pick -= cands[j + 2];
+        if (pick <= 0) {
+          k = j;
+          break;
+        }
+      }
+      const i = cands[k];
+      const t = cands[k + 1];
+      fixed[i] = 1;
+      phi[i] = 0;
+      c.front.push(i);
+      c.order.push([i, t]);
+      c.beyond.set(i, 1);
+    }
+    if (step % 3 === 2) relax(1);
+  }
+  // Each branch carries the current of everything it feeds: weigh each segment by what lies beyond it.
+  const at = (i) => [((i % GW) + 0.5) / FINE, (((i / GW) | 0) + 0.5) / FINE];
+  for (const c of live) {
+    for (let k = c.order.length - 1; k >= 0; k--) {
+      const [i, t] = c.order[k];
+      if (c.beyond.has(t)) c.beyond.set(t, c.beyond.get(t) + c.beyond.get(i));
+    }
+    for (const [i, t] of c.order) {
+      const [x1, y1] = at(i);
+      const [x0, y0] = at(t);
+      segments.push([x0, y0, x1, y1, Math.min(1, Math.sqrt(c.beyond.get(i) / 5))]);
+    }
+  }
+  return segments;
+}
 
 const unit = (v) => {
   const m = Math.hypot(v[0], v[1], v[2]) || 1e-9;
@@ -62,10 +201,14 @@ export class Plasma {
     /** The fingertip: how firmly it touches (0 to 1), and where on the glass (a direction). */
     this.touch = Float64Array.from([0, -1, 0, 0]);
     this.held = 0;
+    /** The branches, and their own random numbers (apart from the filaments', so those move as they always have). */
+    this.branchRand = stream(5800 + seed);
+    this.branches = [];
+    this.age = 0;
   }
 
   snapshot() {
-    return { lorenz: this.box.s.slice(), dir: this.dir.slice(), phase: this.phase.slice(), eddy: this.eddy.slice(), touch: this.touch.slice(), held: this.held };
+    return { lorenz: this.box.s.slice(), dir: this.dir.slice(), phase: this.phase.slice(), eddy: this.eddy.slice(), touch: this.touch.slice(), held: this.held, branches: this.branches.map((b) => b.slice()) };
   }
 
   static restore(s, seed) {
@@ -74,6 +217,7 @@ export class Plasma {
     for (const key of ["dir", "phase", "eddy", "touch"]) scene[key] = s[key].slice();
     scene.held = s.held;
     scene.lobe = Math.sign(scene.box.s[0]) || 1;
+    scene.branches = s.branches.map((b) => b.slice());
     return scene;
   }
 
@@ -108,6 +252,7 @@ export class Plasma {
       for (const key of ["dir", "phase", "eddy", "touch"]) this[key] = s[key].slice();
       this.held = s.held;
       this.lobe = Math.sign(this.box.s[0]) || 1;
+      this.branches = s.branches.map((b) => b.slice());
       return;
     }
     for (let i = 0; i < 3; i++) this.box.s[i] += (s.lorenz[i] - this.box.s[i]) * w;
@@ -180,7 +325,23 @@ export class Plasma {
       }
     }
     this.dir = next;
+    if (this.age++ % REGROW === 0) this.branches = growBranches(this.channels(), this.branchRand);
     for (let i = 0; i < this.phase.length; i++) this.phase[i] += i % 2 ? 0.05 + 0.03 * Math.sin(i) : 0.9 + 0.4 * Math.sin(i * 1.7);
+  }
+
+  /** The filaments as the screen shows them: each a polyline in screen px, the part in front of the electrode. */
+  channels() {
+    const lines = [];
+    for (let f = 0; f < FILAMENTS; f++) {
+      const line = [];
+      for (let k = 0; k < NODES; k++) {
+        const n = (f * NODES + k) * 3;
+        const p = [this.dir[n] * RADII[k], this.dir[n + 1] * RADII[k], this.dir[n + 2] * RADII[k]];
+        line.push([CX + p[0], CY - p[1]]);
+      }
+      lines.push(line);
+    }
+    return lines;
   }
 
   draw() {
@@ -218,7 +379,7 @@ export class Plasma {
         const i = (y * W + x) * 3;
         const inside = smooth((GLOBE - r) / 1.5);
         const rim = Math.exp(-((r - GLOBE + 0.6) ** 2) / 0.5) * 0.08;
-        for (let q = 0; q < 3; q++) light[i + q] += GAS[q] * inside * (1.2 - r / GLOBE) * 0.35 + [0.3, 0.16, 0.55][q] * rim;
+        for (let q = 0; q < 3; q++) light[i + q] += PALETTE.gas[q] * inside * (1.2 - r / GLOBE) * 0.35 + PALETTE.rim[q] * rim;
       }
     }
     for (let f = 0; f < FILAMENTS; f++) {
@@ -249,8 +410,8 @@ export class Plasma {
           const sy = CY - p[1];
           // The core pink, brightest near the electrode and the glass; the violet halo all along.
           const core = (0.5 + 0.5 * Math.exp(-along * 6) + 0.7 * along ** 6) * bright;
-          glow(sx, sy, 0.38, CORE_LIGHT, core * 0.55 * step);
-          glow(sx, sy, 1, HALO, 0.09 * bright * step);
+          glow(sx, sy, 0.38, coreLight(along), core * 0.55 * step);
+          glow(sx, sy, 1, haloLight(along), 0.09 * bright * step);
         }
       }
       // The brush where it meets the glass: a few short branches spreading over the surface, turning slowly.
@@ -264,10 +425,19 @@ export class Plasma {
           const p = [0, 1, 2].map((q) => tip[q] + (tangentA[q] * Math.cos(a) + tangentB[q] * Math.sin(a)) * len);
           const pr = Math.hypot(...p);
           const on = p.map((c) => (c * GLOBE) / pr);
-          glow(CX + on[0], CY - on[1], 0.45, BRUSH, (0.25 * bright * (1 - s / 5)) / (1 + b * 0.3));
+          glow(CX + on[0], CY - on[1], 0.45, PALETTE.brush, (0.25 * bright * (1 - s / 5)) / (1 + b * 0.3));
         }
       }
-      glow(CX + tip[0], CY - tip[1], 0.6, CORE_LIGHT, 0.6 * bright);
+      glow(CX + tip[0], CY - tip[1], 0.6, coreLight(1), 0.6 * bright);
+    }
+    // The branches: thin, pink at their cores, each as bright as the current it carries.
+    for (const [x0, y0, x1, y1, w] of this.branches) {
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const x = (x0 + x1) / 2;
+      const y = (y0 + y1) / 2;
+      const out = Math.min(1, Math.hypot(x - CX, y - CY) / GLOBE);
+      glow(x, y, 0.3, branchLight(out), 0.5 * (0.2 + 0.8 * w) * len);
+      glow(x, y, 0.8, haloLight(out), 0.08 * w * len);
     }
     // The electrode: a glowing ball, brightest at its edge where the gas around it is thickest in view.
     for (let y = 0; y < H; y++) {
@@ -278,13 +448,13 @@ export class Plasma {
         // Seen face on, the ball's glass, deep violet; towards its edge, the bright sheath of plasma over it.
         const limb = disc * (r / CORE) ** 4;
         const halo = Math.exp(-Math.max(0, r - CORE) / 1.6) * 0.5;
-        for (let q = 0; q < 3; q++) light[i + q] = light[i + q] * (1 - disc * 0.6) + ELECTRODE_DEEP[q] * disc + ELECTRODE[q] * (limb * 0.8 + halo * 0.3);
+        for (let q = 0; q < 3; q++) light[i + q] = light[i + q] * (1 - disc * 0.6) + PALETTE.deep[q] * disc + PALETTE.electrode[q] * (limb * 0.8 + halo * 0.3);
       }
     }
     // The fingertip's spot on the glass, where the merged channel lands.
     if (this.touch[0] > 0.02) {
       const t = [this.touch[1], this.touch[2], this.touch[3]];
-      glow(CX + t[0] * GLOBE, CY - t[1] * GLOBE, 1.1, CORE_LIGHT, this.touch[0] * 1.2);
+      glow(CX + t[0] * GLOBE, CY - t[1] * GLOBE, 1.1, coreLight(1), this.touch[0] * 1.2);
     }
     for (let p = 0; p < W * H; p++) {
       const c = [0, 1, 2].map((q) => 255 * (1 - Math.exp(-1.3 * light[p * 3 + q])) ** (1 / 2.2));

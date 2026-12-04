@@ -53,10 +53,11 @@ that tumble away.
 <img src="docs/sakura.gif" width="720" alt="Sakura: blossoming branches against a blue sky">
 
 ### Plasma
-A plasma globe. Violet filaments of charged gas push each other apart and bow upwards, and now and then a fingertip
-touches the glass and draws them together.
+A plasma globe. Filaments of charged gas push each other apart, bow upwards and fork as they reach for the glass,
+glowing argon's violet near the electrode and neon's orange-pink at the tips. Now and then a fingertip touches the
+glass and draws them together.
 
-<img src="docs/plasma.gif" width="720" alt="Plasma: violet filaments in a globe">
+<img src="docs/plasma.gif" width="720" alt="Plasma: forking filaments, violet to orange, in a globe">
 
 ### Black hole
 Light from the accretion disc, bent through curved spacetime: the far side of the disc lensed over the top, the
@@ -130,8 +131,19 @@ runs up dry sand:
   twigs whip while the boughs barely give.
 - Air drag goes with the square of the speed through the air.
 
-**Plasma: Coulomb's law.** The filaments carry like charge and push each other apart, F = k q₁q₂ / r², while their
-current pulls them straight and their hot gas bows them upwards.
+**Plasma: Coulomb's law and dielectric breakdown.** The filaments carry like charge and push each other apart,
+F = k q₁q₂ / r², while their current pulls them straight and their hot gas bows them upwards.
+
+They fork as a spark does, by the dielectric breakdown model (Niemeyer, Pietronero and Wiesmann, 1984):
+1. Every other frame, the potential φ in the globe is solved from Laplace's equation, with the electrode and the
+   filaments at 0 and the glass at 1.
+2. Branches grow from each filament's outer part, one grid step at a time. Each step goes to a neighbouring point i,
+   chosen with probability as its potential to the power η, so they fork and reach for the glass where the field is
+   strongest.
+
+```math
+\nabla^2 \varphi = 0, \qquad P(i) = \frac{\varphi_i^{\,\eta}}{\sum_j \varphi_j^{\,\eta}}
+```
 
 **Black hole: Schwarzschild null geodesics.** Every pixel's ray is traced backwards through curved spacetime with
 r_s = 1 (h is the ray's angular momentum):

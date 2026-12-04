@@ -35,7 +35,7 @@ const ALL: { id: string; name: string; physics: string[] }[] = [
   { id: "undertow", name: "UNDERTOW", physics: ["Saint-Venant shallow water,", "Lorenz sets the swell,", "Fresnel mirrors the sky."] },
   { id: "lava", name: "LAVA LAMP", physics: ["Metaball wax parcels,", "Navier-Stokes oil,", "Lorenz heater and stir."] },
   { id: "sakura", name: "SAKURA", physics: ["L-system boughs, XPBD wood,", "stiff as radius to the 4th;", "gusts scatter petals."] },
-  { id: "plasma", name: "PLASMA", physics: ["Streamers in neon gas,", "Coulomb-repelled, rising", "hot; a finger draws them."] },
+  { id: "plasma", name: "PLASMA", physics: ["Streamers fork in Laplace's", "field, repel by Coulomb,", "rise hot; a finger draws."] },
   { id: "blackhole", name: "BLACK HOLE", physics: ["Rays traced through", "Schwarzschild spacetime;", "Kepler shears the disc."] },
   { id: "pool", name: "POOL", physics: ["Ripples bend sunlight", "by Snell's law into", "caustics on the floor."] },
   { id: "murmuration", name: "MURMURATION", physics: ["3D starlings heed their", "seven nearest, bank to", "turn; a falcon's waves."] },

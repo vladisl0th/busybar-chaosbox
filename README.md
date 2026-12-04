@@ -96,14 +96,16 @@ Frames are stored exactly, with no lossy compression: on LEDs in a dark room, ev
 
 ## The mathematics
 
-Every scene's motion comes from **Lorenz's convection**, integrated with fourth-order Runge–Kutta, 0.03 time units a
-frame:
+Every scene's motion comes from **[Lorenz's convection](https://en.wikipedia.org/wiki/Lorenz_system)**, the system that started
+[chaos theory](https://en.wikipedia.org/wiki/Chaos_theory), integrated with fourth-order [Runge–Kutta](https://en.wikipedia.org/wiki/Runge%E2%80%93Kutta_methods), 0.03 time units
+a frame:
 
 ```math
 \dot x = \sigma (y - x), \qquad \dot y = x(\rho - z) - y, \qquad \dot z = xy - \beta z, \qquad \sigma = 10,\ \rho = 28,\ \beta = \tfrac{8}{3}
 ```
 
-**Hearth, Lava lamp, Sakura's wind: incompressible Navier–Stokes**, solved by Stam's stable fluids (semi-Lagrangian
+**Hearth, Lava lamp, Sakura's wind: incompressible [Navier–Stokes](https://en.wikipedia.org/wiki/Navier%E2%80%93Stokes_equations)**, solved by
+[Stam's stable fluids](https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/ns.pdf) (semi-Lagrangian
 advection, viscous diffusion, then a pressure projection). The force **f** is the heat's buoyancy plus Lorenz's
 rolls, whose temperature field pushes the air up and down:
 
@@ -111,32 +113,57 @@ rolls, whose temperature field pushes the air up and down:
 \frac{\partial \mathbf u}{\partial t} + (\mathbf u \cdot \nabla)\mathbf u = -\nabla p + \nu \nabla^2 \mathbf u + \mathbf f, \qquad \nabla \cdot \mathbf u = 0
 ```
 
-**Undertow: the shallow-water (Saint-Venant) equations** for depth h, velocity **u** and seabed b, on a 128 m × 60 m
-beach. It uses finite volumes, MUSCL with Heun steps and Rusanov fluxes, and hydrostatic reconstruction, so the water
-runs up dry sand:
+**Aurora: a shear layer and [Kelvin–Helmholtz](https://en.wikipedia.org/wiki/Kelvin%E2%80%93Helmholtz_instability) waves.** The upper air is driven
+towards a tanh shear, one way above and the other below, as strong as Lorenz's X; the shear rolls up into waves.
+Each curtain is a line carried by the flow, and it flares where the flow along it squeezes it (u, v the air's
+velocity, y_c the curtain's height, b its brightness):
+
+```math
+U(y) = U_0 \tanh\frac{y - y_0}{\delta},\ \ U_0 \propto X(t), \qquad \frac{\partial y_c}{\partial t} + u\,\frac{\partial y_c}{\partial x} = v, \qquad \frac{\partial b}{\partial t} + u\,\frac{\partial b}{\partial x} \propto \max\!\left(0, -\frac{\partial u}{\partial x}\right)
+```
+
+**Undertow: the [shallow-water (Saint-Venant) equations](https://en.wikipedia.org/wiki/Shallow_water_equations)** for depth h, velocity **u** and
+seabed b, on a 128 m × 60 m beach. It uses finite volumes, [MUSCL](https://en.wikipedia.org/wiki/MUSCL_scheme) with Heun steps and Rusanov fluxes,
+and hydrostatic reconstruction, so the water runs up dry sand. The water mirrors the sky by the
+[Fresnel equations](https://en.wikipedia.org/wiki/Fresnel_equations).
 
 ```math
 \frac{\partial h}{\partial t} + \nabla \cdot (h\mathbf u) = 0, \qquad \frac{\partial (h\mathbf u)}{\partial t} + \nabla \cdot \left(h\,\mathbf u \otimes \mathbf u + \tfrac12 g h^2 \mathbf I\right) = -g h \nabla b
 ```
 
-**Lava lamp: metaballs.** The wax is wherever the parcels' fields add up to one:
+**Lava lamp: [metaballs](https://en.wikipedia.org/wiki/Metaballs).** The wax is wherever the parcels' fields add up to one:
 
 ```math
 \varphi(\mathbf x) = \sum_i \frac{r_i^2}{\lvert \mathbf x - \mathbf x_i \rvert^2 + 0.6} \ \ge\ 1
 ```
 
-**Sakura: a beam-stiff tree.**
-- The bough tapers by Leonardo's rule: a branch's cross-section is its children's, r² = Σ rᵢ².
-- It moves by XPBD, and each joint's bending stiffness grows as the fourth power of its radius, k ∝ E·I ∝ r⁴, so
-  twigs whip while the boughs barely give.
-- Air drag goes with the square of the speed through the air.
+**Sakura: a beam-stiff tree.** The bough is grown by a stochastic [L-system](https://en.wikipedia.org/wiki/L-system) and tapers by Leonardo's
+rule: a branch's cross-section is its children's together. It moves by
+[small-step XPBD](https://matthias-research.github.io/pages/publications/XPBD.pdf).
+- Every joint holds its rest angle, C = θ − θ_rest, as stiffly as its compliance α allows. A beam's bending
+  stiffness is E·I, with I growing as the fourth power of the radius, so twigs whip while boughs barely give.
+- In each of 20 substeps of length h, each joint's nodes j (inverse masses w_j) move by:
 
-**Plasma: Coulomb's law and dielectric breakdown.** The filaments carry like charge and push each other apart,
-F = k q₁q₂ / r², while their current pulls them straight and their hot gas bows them upwards.
+```math
+r_{\text{parent}}^2 = \sum_i r_i^2, \qquad \Delta\lambda = \frac{-C}{\sum_j w_j \lvert \nabla_j C \rvert^2 + \alpha / h^2}, \qquad \Delta\mathbf x_j = w_j\, \nabla_j C\, \Delta\lambda, \qquad \alpha = \frac{L}{E I},\ \ I \propto r^4
+```
+
+The air [drags](https://en.wikipedia.org/wiki/Drag_equation) on each piece by the square of its speed through it, taken implicitly so the
+lightest twig stays stable. Shed petals are free bodies by the [Euler–Lagrange equations](https://en.wikipedia.org/wiki/Euler%E2%80%93Lagrange_equation),
+with y downwards: drag towards the wind, gravity less buoyancy, a flat plate's lift across the relative wind, and a
+spin that follows the air's vorticity ω:
+
+```math
+\frac{d\mathbf v}{dt} = -k\,\lvert \mathbf v - \mathbf u \rvert (\mathbf v - \mathbf u), \qquad (m + m_a)\,\ddot{\mathbf x} = -c\,(\dot{\mathbf x} - \mathbf u) + (m - m_f)\,\mathbf g + \mathbf Q_{\text{lift}}, \qquad I\ddot\theta = -c_\theta \left(\dot\theta - \tfrac{\omega}{2}\right)
+```
+
+**Plasma: [Coulomb's law](https://en.wikipedia.org/wiki/Coulomb%27s_law) and [dielectric breakdown](https://en.wikipedia.org/wiki/Dielectric_breakdown_model).** The filaments
+carry like charge and push each other apart, F = k q₁q₂ / r², while their current pulls them straight and their hot
+gas bows them upwards.
 
 They fork as a spark does, by the dielectric breakdown model (Niemeyer, Pietronero and Wiesmann, 1984):
-1. Every other frame, the potential φ in the globe is solved from Laplace's equation, with the electrode and the
-   filaments at 0 and the glass at 1.
+1. Every other frame, the potential φ in the globe is solved from [Laplace's equation](https://en.wikipedia.org/wiki/Laplace%27s_equation), with
+   the electrode and the filaments at 0 and the glass at 1.
 2. Branches grow from each filament's outer part, one grid step at a time. Each step goes to a neighbouring point i,
    chosen with probability as its potential to the power η, so they fork and reach for the glass where the field is
    strongest.
@@ -145,34 +172,61 @@ They fork as a spark does, by the dielectric breakdown model (Niemeyer, Pietrone
 \nabla^2 \varphi = 0, \qquad P(i) = \frac{\varphi_i^{\,\eta}}{\sum_j \varphi_j^{\,\eta}}
 ```
 
-**Black hole: Schwarzschild null geodesics.** Every pixel's ray is traced backwards through curved spacetime with
-r_s = 1 (h is the ray's angular momentum):
+**Black hole: [Schwarzschild null geodesics](https://en.wikipedia.org/wiki/Schwarzschild_geodesics).** Every pixel's ray is traced backwards
+through curved spacetime with r_s = 1 (h is the ray's angular momentum):
 
 ```math
 \ddot{\mathbf x} = -\frac{3}{2}\, h^2\, \frac{\mathbf x}{\lvert \mathbf x \rvert^5}, \qquad \mathbf h = \mathbf x \times \dot{\mathbf x}
 ```
 
-The disc glows as Novikov–Thorne's thin disc, brightest just outside the innermost stable orbit (r = 3 r_s). Each
-ray's light is scaled by g⁴, Doppler beaming with gravitational redshift. The gas turns at Kepler's Ω = √(GM / r³),
-so clumps wind into spirals:
+The [accretion disc](https://en.wikipedia.org/wiki/Accretion_disk) glows as Novikov–Thorne's thin disc, brightest just outside the innermost
+stable orbit (r = 3 r_s). Each ray's light is scaled by g⁴: [Doppler beaming](https://en.wikipedia.org/wiki/Relativistic_beaming) with
+[gravitational redshift](https://en.wikipedia.org/wiki/Gravitational_redshift). The gas turns at [Kepler's](https://en.wikipedia.org/wiki/Kepler%27s_laws_of_planetary_motion)
+Ω = √(GM / r³), so clumps wind into spirals:
 
 ```math
 F(r) \propto r^{-3}\left(1 - \sqrt{r_{\text{in}} / r}\right), \qquad I_{\text{seen}} = g^4\, I_{\text{emitted}}
 ```
 
-**Pool: deep-water waves and refraction.** The surface is travelling waves with deep water's dispersion, as in
-Tessendorf's ocean rendering, and sunlight is bent at the surface by Snell's law (n = 1.33). It is then photon-mapped
-onto the floor:
+**Pool: deep-water waves and refraction.** The surface is travelling waves with deep water's
+[dispersion](https://en.wikipedia.org/wiki/Dispersion_(water_waves)), as in Tessendorf's ocean rendering, and sunlight is bent at the surface by
+[Snell's law](https://en.wikipedia.org/wiki/Snell%27s_law) (n = 1.33). It is then photon-mapped onto the floor, which draws the
+[caustics](https://en.wikipedia.org/wiki/Caustic_(optics)):
 
 ```math
 \omega^2 = g k, \qquad n_1 \sin\theta_1 = n_2 \sin\theta_2
 ```
 
-**Murmuration: the StarDisplay model** (Hemelrijk and Hildenbrandt).
-- Each starling heeds its seven nearest neighbours, however far away they are (Ballerini et al., 2008): it keeps
-  clear of them, flies as they fly and closes on them.
-- It turns by banking, its lift tipped into the turn.
-- When Lorenz's roll flips, a peregrine attacks, and the escape manoeuvre spreads from bird to bird as a wave.
+**Murmuration: the StarDisplay model** (Hemelrijk and Hildenbrandt), a three-dimensional relative of
+[boids](https://en.wikipedia.org/wiki/Boids) and [flocking](https://en.wikipedia.org/wiki/Flocking_(behavior)).
+- Each starling heeds its seven nearest neighbours N₇, however far away they are (Ballerini et al., 2008): it keeps
+  clear of those nearer than r_c, flies as they fly and closes on them, and the roost draws the flock round.
+- It turns as a bird does, by [banking](https://en.wikipedia.org/wiki/Banked_turn): the sideways part of its steering sets the bank φ* it rolls
+  towards, and its lift, tipped by the bank, turns it. Along its heading it holds a starling's speed, v₀ = 10 m/s.
+- When Lorenz's roll flips, a peregrine attacks. A bird that sees two of its seven escaping escapes too, a moment
+  later, so a dark band of banking birds runs through the flock.
+
+```math
+\mathbf F_i = -w_s \!\!\sum_{j \in N_7(i),\ r_{ij} < r_c}\!\! \left(1 - \frac{r_{ij}}{r_c}\right) \hat{\mathbf r}_{ij} + w_a \left(\langle \mathbf v_j \rangle - \mathbf v_i\right) + w_c \left\langle \mathbf x_j - \mathbf x_i \right\rangle + \mathbf F_{\text{roost}}
+```
+
+```math
+\varphi^* = \arctan\frac{F_\perp}{g}, \qquad \dot\varphi = k_r\,(\varphi^* - \varphi), \qquad a_\perp = g \tan\varphi, \qquad a_\parallel = k_v\,(v_0 - \lvert \mathbf v \rvert)
+```
+
+### Further reading
+
+Visual explanations of the ideas underneath, from 3Blue1Brown:
+- [Differential equations, a tourist's guide](https://www.3blue1brown.com/lessons/differential-equations): systems
+  like Lorenz's, phase space, and why such motion can be chaotic.
+- [Divergence and curl](https://www.3blue1brown.com/lessons/divergence-and-curl): the language of fluid flow, and what
+  ∇·**u** = 0 in Navier–Stokes means.
+- [But what is a partial differential equation?](https://www.3blue1brown.com/lessons/pdes) and
+  [Solving the heat equation](https://www.3blue1brown.com/lessons/heat-equation): the Laplacian ∇², whose steady state
+  is the Laplace equation the plasma's branches grow in.
+- [Snell's law proof using springs](https://www.3blue1brown.com/lessons/snells-law) and
+  [Answering viewer questions about refraction](https://www.3blue1brown.com/lessons/refractive-index-questions): why
+  light bends at the pool's surface.
 
 ## Using it
 
